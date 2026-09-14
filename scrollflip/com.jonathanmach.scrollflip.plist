@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Template rendered by install.sh, not loaded directly — the executable
+     placeholder below gets substituted with this machine's actual path
+     before it's written to ~/Library/LaunchAgents. -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>          <string>com.jonathanmach.scrollflip</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>__SCROLLFLIP_EXECUTABLE__</string>
+    </array>
+    <key>RunAtLoad</key>      <true/>
+    <!-- Only respawn on a crash (non-zero exit), not on a clean Quit (exit 0) —
+         see AppActions in scrollflip.swift, which relies on this distinction. -->
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key> <false/>
+    </dict>
+</dict>
+</plist>
