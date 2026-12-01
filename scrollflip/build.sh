@@ -7,29 +7,17 @@ set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$DIR"
 
-# Signed with a real (free Apple Development) identity rather than ad-hoc so the
-# code signature — and the Accessibility grant tied to it — stays stable across
-# rebuilds. Ad-hoc (-s -) gives every build a unique identity, forcing a
-# re-grant each time.
+# Signed ad-hoc by default. Apple Development certs kept getting revoked
+# (Apple's OCSP said so while the keychain still listed them as valid), and an
+# app signed with a revoked cert gets SIGKILLed at launch and flagged by macOS
+# as malware — repeatedly, under launchd's KeepAlive. Ad-hoc signing has no
+# cert to revoke. The cost: each build has a new identity, so Accessibility
+# must be re-granted after every rebuild (remove + re-add ScrollFlip.app in
+# System Settings → Privacy & Security → Accessibility).
 #
-# Auto-detects the first valid (non-revoked) "Apple Development" cert in this
-# machine's keychain, so a different machine (or a rotated cert on this one)
-# needs no edits here. Override with SCROLLFLIP_IDENTITY if you need a specific
-# one. Apple Development certs are periodically revoked/rotated; if none are
-# found, generate a fresh one the way Xcode does — `xcodebuild
-# -allowProvisioningUpdates` on any project using your team — then re-run.
-if [[ -n "${SCROLLFLIP_IDENTITY:-}" ]]; then
-    IDENTITY="$SCROLLFLIP_IDENTITY"
-else
-    IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null \
-        | grep "Apple Development" | grep -v REVOKED | head -1 \
-        | awk '{print $2}' || true)"
-fi
-if [[ -z "$IDENTITY" ]]; then
-    echo "No valid signing identity found. Set SCROLLFLIP_IDENTITY, or generate" >&2
-    echo "one: xcodebuild -allowProvisioningUpdates on any project using your team." >&2
-    exit 1
-fi
+# Set SCROLLFLIP_IDENTITY to sign with a specific (non-revoked!) identity
+# instead, if you want the grant to survive rebuilds.
+IDENTITY="${SCROLLFLIP_IDENTITY:--}"
 
 # Pass "debug" to enable the /tmp/scrollflip-diag.log trace (off by default —
 # the installed/production build should stay quiet).

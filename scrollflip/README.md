@@ -12,7 +12,7 @@ Builds the app, signs it, and installs it as a `launchd` login agent (`~/Library
 
 The first run will need one manual step: grant Accessibility permission in **System Settings → Privacy & Security → Accessibility** (the app should prompt and/or appear in the list — if it doesn't, add it with the **+** button, pointing at `ScrollFlip.app`).
 
-Building requires Xcode with an Apple Development certificate signed into your Apple ID; `build.sh` auto-detects a valid one, or set `SCROLLFLIP_IDENTITY` to override.
+The app is signed ad-hoc, so after every rebuild macOS treats it as a new app: remove ScrollFlip from the Accessibility list and add it again. To keep the grant across rebuilds, set `SCROLLFLIP_IDENTITY` to a valid (non-revoked) Apple Development identity — but if that certificate is ever revoked, macOS will kill the app and flag it as malware.
 
 ## Configure
 
